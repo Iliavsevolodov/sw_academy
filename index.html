@@ -335,9 +335,9 @@ html.sw-booting:not(.sw-boot-exit),html.sw-booting:not(.sw-boot-exit) body{overf
 .tour-replay{font:inherit;display:inline-flex;align-items:center;gap:7px;color:var(--accent);padding:5px 0;text-align:left;font-weight:600}
 .tour-replay svg{width:17px;height:17px}.footer .tour-replay{margin-left:12px}
 .tour-overlay[hidden]{display:none!important}
-.tour-overlay{position:fixed;inset:0;z-index:2000;isolation:isolate;overflow:hidden;touch-action:none}
+.tour-overlay{position:fixed;inset:0;z-index:2000;isolation:isolate;overflow:hidden;touch-action:pan-y}
 .tour-spot{position:absolute;left:0;top:0;width:0;height:0;border-radius:16px;box-shadow:0 0 0 2px #77caff,0 0 0 200vmax rgba(5,15,34,.72);transition:left 330ms var(--ease-out),top 330ms var(--ease-out),width 330ms var(--ease-out),height 330ms var(--ease-out),border-radius 330ms ease;pointer-events:none}
-.tour-overlay.is-centered .tour-spot{inset:0;width:100%;height:100%;border-radius:0;background:rgba(5,15,34,.66);box-shadow:none}
+.tour-overlay.is-centered .tour-spot{inset:0!important;width:100%!important;height:100%!important;border-radius:0;background:rgba(5,15,34,.66);box-shadow:none;transition:none}
 .tour-card{position:absolute;left:50%;top:50%;width:min(360px,calc(100% - 32px));max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:22px;border:1px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink);box-shadow:0 20px 70px #0005;transition:left 320ms var(--ease-out),top 320ms var(--ease-out);outline:none}
 .tour-overlay.is-centered .tour-card{left:50%!important;top:50%!important;transform:translate(-50%,-50%)}
 .tour-overlay:not(.is-centered) .tour-card{transform:none}
@@ -635,6 +635,7 @@ function maybeStartTour(){
 function initTour(){
  if(!tourEl('overlay'))return;
  for(const id of ['tour-replay-side','tour-replay-footer']){const el=document.getElementById(id);if(el){el.innerHTML=icon('spark')+' Гид по академии';el.onclick=startTour}}
+ tourEl('overlay').addEventListener('wheel',e=>{if(!tourEl('card').contains(e.target))e.preventDefault()},{passive:false});
  tourEl('close').onclick=closeTour;
  tourEl('back').onclick=()=>tourIndex===0?closeTour():showTourStep(tourIndex-1);
  tourEl('next').onclick=()=>tourIndex===tourSteps.length-1?closeTour():showTourStep(tourIndex+1);
@@ -673,5 +674,5 @@ function initTheme(){
 }
 initTheme();
 
-document.getElementById('mark').innerHTML=icon('spark');document.getElementById('adminlink').innerHTML=icon('settings')+' Редактор демо';document.getElementById('searchbutton').innerHTML=icon('search')+'<span>Поиск по академии</span><kbd class="key">⌘ K</kbd>';document.getElementById('searchbutton').onclick=()=>{location.hash='search';document.getElementById('query')?.focus()};addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();location.hash='search';document.getElementById('query')?.focus()}});addEventListener('hashchange',transitionRoute);document.addEventListener('click',e=>{if(reducedMotion()||!(e.target instanceof Element))return;const el=e.target.closest('button,.nav a,.mobile a,.primary,.secondary');if(!el)return;el.classList.remove('sw-click');void el.offsetWidth;el.classList.add('sw-click')});render();initTour();finishBoot();
+document.getElementById('mark').innerHTML=icon('spark');document.getElementById('adminlink').innerHTML=icon('settings')+' Редактор демо';document.getElementById('searchbutton').innerHTML=icon('search')+'<span>Поиск по академии</span><kbd class="key">⌘ K</kbd>';document.getElementById('searchbutton').onclick=()=>{location.hash='search';document.getElementById('query')?.focus()};addEventListener('keydown',e=>{if(tourIndex<0&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();location.hash='search';document.getElementById('query')?.focus()}});addEventListener('hashchange',transitionRoute);document.addEventListener('click',e=>{if(reducedMotion()||!(e.target instanceof Element))return;const el=e.target.closest('button,.nav a,.mobile a,.primary,.secondary');if(!el)return;el.classList.remove('sw-click');void el.offsetWidth;el.classList.add('sw-click')});render();initTour();finishBoot();
 </script></body></html>
